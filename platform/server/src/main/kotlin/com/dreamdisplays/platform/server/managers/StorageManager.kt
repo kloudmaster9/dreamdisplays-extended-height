@@ -14,13 +14,11 @@ import com.dreamdisplays.platform.server.utils.StoragePackingUtil.DIRECTION_TO_O
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.ORDINAL_TO_DIRECTION
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.packFacing
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.packInts
-import com.dreamdisplays.platform.server.utils.StoragePackingUtil.packPos
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.toBytes
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.toUUID
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.unpackConforming
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.unpackFacingOrdinal
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.unpackInts
-import com.dreamdisplays.platform.server.utils.StoragePackingUtil.unpackPos
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.unpackRotation
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
@@ -63,11 +61,19 @@ class DisplaysTable(prefix: String = "") : Table("${prefix}displays") {
     /** Name of the world where the display is located. */
     val world = varchar("world", 255)
 
-    /** Packed long representing the first corner of the display area. */
+    /** Legacy position columns retained for compatibility. */
     val pos1 = long("pos1")
-
-    /** Packed long representing the opposite corner of the display area. */
     val pos2 = long("pos2")
+
+    /** First display corner coordinates. */
+    val pos1X = integer("pos1X").default(0)
+    val pos1Y = integer("pos1Y").default(0)
+    val pos1Z = integer("pos1Z").default(0)
+
+    /** Opposite display corner coordinates. */
+    val pos2X = integer("pos2X").default(0)
+    val pos2Y = integer("pos2Y").default(0)
+    val pos2Z = integer("pos2Z").default(0)
 
     /** Packed long representing the width and height of the display. */
     val size = long("size")
@@ -189,8 +195,8 @@ class StorageManager(
         }
         upsert(
             data, worldName,
-            packPos(data.pos1.blockX, data.pos1.blockY, data.pos1.blockZ),
-            packPos(data.pos2.blockX, data.pos2.blockY, data.pos2.blockZ),
+            data.pos1.blockX, data.pos1.blockY, data.pos1.blockZ,
+            data.pos2.blockX, data.pos2.blockY, data.pos2.blockZ,
             packFacing(data.facing.ordinal, data.rotation, data.conforming)
         )
     }
@@ -208,8 +214,13 @@ class StorageManager(
             logger.warn("Skipping display $id: world '$worldName' not found.")
             return null
         }
-        val (x1, y1, z1) = unpackPos(row[table.pos1])
-        val (x2, y2, z2) = unpackPos(row[table.pos2])
+        val x1 = row[table.pos1X]
+        val y1 = row[table.pos1Y]
+        val z1 = row[table.pos1Z]
+
+        val x2 = row[table.pos2X]
+        val y2 = row[table.pos2Y]
+        val z2 = row[table.pos2Z]
         val (w, h) = unpackInts(row[table.size])
         val facing = BlockFace.entries.getOrNull(unpackFacingOrdinal(row[table.facing])) ?: BlockFace.NORTH
         val rotation = unpackRotation(row[table.facing])
@@ -232,15 +243,20 @@ class StorageManager(
     fun saveDisplay(data: VanillaDisplayData) {
         upsert(
             data, data.worldKey,
-            packPos(data.pos1.x, data.pos1.y, data.pos1.z),
-            packPos(data.pos2.x, data.pos2.y, data.pos2.z),
+            data.pos1.x, data.pos1.y, data.pos1.z,
+            data.pos2.x, data.pos2.y, data.pos2.z,
             packFacing(DIRECTION_TO_ORDINAL.getValue(data.facing), data.rotation, data.conforming)
         )
     }
 
     private fun rowToVanilla(row: ResultRow): VanillaDisplayData {
-        val (x1, y1, z1) = unpackPos(row[table.pos1])
-        val (x2, y2, z2) = unpackPos(row[table.pos2])
+        val x1 = row[table.pos1X]
+        val y1 = row[table.pos1Y]
+	val z1 = row[table.pos1Z]
+
+	val x2 = row[table.pos2X]
+	val y2 = row[table.pos2Y]
+	val z2 = row[table.pos2Z]
         val (w, h) = unpackInts(row[table.size])
         val facing = ORDINAL_TO_DIRECTION.getOrDefault(unpackFacingOrdinal(row[table.facing]), Direction.NORTH)
         val rotation = unpackRotation(row[table.facing])
@@ -254,15 +270,30 @@ class StorageManager(
         ).applyCommon(row)
     }
 
-    private fun upsert(data: DisplayData, worldName: String, p1: Long, p2: Long, facingOrd: Int) {
+    private fun upsert(
+        data: DisplayData,
+        worldName: String,
+        x1: Int, y1: Int, z1: Int,
+        x2: Int, y2: Int, z2: Int,
+        facingOrd: Int
+    ) {
         transaction(db) {
             table.replace {
                 it[id] = data.id.toBytes()
                 it[ownerId] = data.ownerId.toBytes()
                 it[videoCode] = data.url
                 it[world] = worldName
-                it[pos1] = p1
-                it[pos2] = p2
+		// Legacy columns retained for compatibility.
+                it[pos1] = 0L
+		it[pos2] = 0L
+
+		it[pos1X] = x1
+		it[pos1Y] = y1
+		it[pos1Z] = z1
+
+		it[pos2X] = x2
+		it[pos2Y] = y2
+		it[pos2Z] = z2
                 it[size] = packInts(data.width, data.height)
                 it[facing] = facingOrd
                 it[isSync] = data.isSync

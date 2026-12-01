@@ -346,11 +346,11 @@ private fun validateRegion(
         sendError("structureTooLarge", arrayOf(maxWidth, maxHeight))
         return null
     }
-    if (maxY > 2047) {
+    if (maxY > 30000) {
         sendError("displayTooHigh", emptyArray())
         return null
     }
-    if (minY < -2048) {
+    if (minY < -30000) {
         sendError("displayTooLow", emptyArray())
         return null
     }
