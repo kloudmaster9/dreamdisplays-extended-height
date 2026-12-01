@@ -1,14 +1,14 @@
-# DreamDisplays – Extended Height
+# Dream Displays – Extended Height
 
-An extended-height modification of [DreamDisplays](https://github.com/arnodoelinger/dreamdisplays) for **Minecraft 26.3 (Fabric)**.
+An extended height modification of [Dream Displays](https://github.com/arnodoelinger/dreamdisplays) for **Minecraft 26.3 (Fabric)**.
 
-This fork modifies DreamDisplays to support display coordinates beyond the original vertical coordinate storage limitation.
+This fork modifies Dream Displays to support display coordinates beyond the original vertical coordinate storage limitation.
 
 ## What's Changed?
 
 ### Extended Vertical Coordinate Support
 
-The original implementation packed display coordinates into a single `Long`, allocating only 12 bits to the Y coordinate. This restricted the signed Y-coordinate range to -2048 through 2047.
+The original implementation packed display coordinates into a single `Long`, allocating only 12 bits to the Y coordinate. This restricted the signed Y coordinate range to -2048 through 2047.
 
 This fork changes the storage implementation to store each coordinate independently using integer database columns.
 
@@ -26,7 +26,7 @@ Changes include:
 | Minecraft | 26.3 |
 | Mod Loader | Fabric |
 | Java | Java 25 |
-| Base Mod | DreamDisplays 1.10.11 |
+| Base Mod | Dream Displays 1.10.11 |
 
 ## Building
 
@@ -55,13 +55,13 @@ The resulting JAR can be found in:
 build/libs/
 ```
 
-## Project Status
+Project Status
 
-This is an experimental fork. The modified source code has successfully compiled, but extended-height runtime behaviour still requires further testing.
+The extended height functionality has been tested and is working as expected. While no major issues have been encountered so far, unexpected bugs or compatibility issues may still arise. Further fixes and improvements may be made as issues are reported.
 
 ## Credits
 
-This project is based on [DreamDisplays](https://github.com/arnodoelinger/dreamdisplays), originally developed by its respective contributors.
+This project is based on [Dream Displays](https://github.com/arnodoelinger/dreamdisplays), originally developed by its respective contributors.
 
 All original credits, licensing terms and attributions remain applicable. Please refer to the original project and the included licence.
 
