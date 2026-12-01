@@ -1,93 +1,72 @@
-![Dream Displays](https://i.imgur.com/oJPS9DB.png)
+# DreamDisplays – Extended Height
 
-<div align="center">
-<a href="https://modrinth.com/plugin/dreamdisplays"><img src="https://i.imgur.com/C7yPsgr.png" height="48" alt="Modrinth"></a>
-<a href="https://www.curseforge.com/minecraft/mc-mods/dreamdisplays"><img src="https://i.imgur.com/p3OZHhH.png" height="48" alt="CurseForge"></a>
-<a href="https://github.com/arnodoelinger/dreamdisplays"><img src="https://i.imgur.com/fd254hJ.png" height="48" alt="GitHub"></a>
-<a href="https://discord.com/invite/uwMMZ2KWk6"><img src="https://i.imgur.com/g0O0JSQ.png" height="48" alt="Discord"></a>
-<a href="https://ko-fi.com/arnodoelinger"><img src="https://i.imgur.com/L3Zx1Wu.png" height="48" alt="Ko-Fi"></a>
-</div>
+An extended-height modification of [DreamDisplays](https://github.com/arnodoelinger/dreamdisplays) for **Minecraft 26.3 (Fabric)**.
 
-# Bring real video playback to Minecraft
+This fork modifies DreamDisplays to support display coordinates beyond the original vertical coordinate storage limitation.
 
-Watch videos, livestreams, and more directly on in-game displays — together with your friends.
+## What's Changed?
 
-Create a display, paste a link and that's it!
+### Extended Vertical Coordinate Support
 
-![Player watching on displays](https://i.imgur.com/JoARVeu.png)
+The original implementation packed display coordinates into a single `Long`, allocating only 12 bits to the Y coordinate. This restricted the signed Y-coordinate range to -2048 through 2047.
 
-# Watch anything
+This fork changes the storage implementation to store each coordinate independently using integer database columns.
 
-![Display menu](https://i.imgur.com/wGnDzrT.png)
+Changes include:
 
-|                                                                                                                                                                                                                                                                           | Source                        | What works                                                               |
-|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------|--------------------------------------------------------------------------|
-| <img src="https://cdn.simpleicons.org/youtube" width="32" height="32" alt="YouTube">                                                                                                                                                                                      | **YouTube**                   | Videos and livestreams, ad-free, up to 4K, with multiple audio languages |
-| <img src="https://cdn.simpleicons.org/twitch" width="32" height="32" alt="Twitch">                                                                                                                                                                                        | **Twitch**                    | Live channels, VODs, and clips                                           |
-| <img src="https://cdn.simpleicons.org/kick" width="32" height="32" alt="Kick">                                                                                                                                                                                            | **Kick**                      | Live channels and VODs                                                   |
-| <img src="https://cdn.simpleicons.org/vimeo" width="32" height="32" alt="Vimeo">                                                                                                                                                                                          | **Vimeo**                     | Public videos and live events                                            |
-| <img src="https://cdn.simpleicons.org/bilibili" width="32" height="32" alt="Bilibili">                                                                                                                                                                                    | **Bilibili**                  | Videos, live channels, bungumi                                                 |
-| <img src="https://cdn.simpleicons.org/ffmpeg" width="32" height="32" alt="Video file">                                                                                                                                                                                    | **Any video link**            | Direct video files and live streams                                      |
-| <img src="https://cdn.simpleicons.org/googledrive" width="32" height="32" alt="Google Drive"><br><img src="https://cdn.simpleicons.org/dropbox" width="32" height="32" alt="Dropbox"><br><img src="https://cdn.simpleicons.org/imgur" width="32" height="32" alt="Imgur"> | **Share links**               | Google Drive, Dropbox, and Imgur direct links                            |
-| <img src="https://cdn.simpleicons.org/googlechrome" width="32" height="32" alt="Web">                                                                                                                                                                                     | **Pretty much anywhere else** | Not on the list? Try it anyway                                           |
+- Separate X, Y and Z storage for both display corners.
+- Updated display saving and loading logic.
+- Extended vertical coordinate validation in the creation command.
+- Support for a configured Y-coordinate range of -30000 to 30000.
 
-# Built for multiplayer
+## Compatibility
 
-Watch together with your friends with seamless multiplayer synchronization. Choose between local, synchronized, and
-broadcast playback depending on how you want your displays to behave.
+| Component | Version |
+|---|---|
+| Minecraft | 26.3 |
+| Mod Loader | Fabric |
+| Java | Java 25 |
+| Base Mod | DreamDisplays 1.10.11 |
 
-Dream Displays keeps playback synchronized across the server while keeping network usage extremely low.
+## Building
 
-![Cinema](https://i.imgur.com/PKxe0oG.png)
+Clone the repository:
 
-# Made for you
+```bash
+git clone https://github.com/kloudmaster9/dreamdisplays-extended-height.git
+cd dreamdisplays-extended-height
+```
 
-Dream Displays is built to make watching videos in Minecraft feel as natural as possible.
+Build the Fabric project:
 
-<table>
-<tr>
-<td valign="top" width="50%" align="center">
+```bash
+./gradlew --no-configuration-cache :platform:client:fabric:build
+```
 
-## Your experience
+On Windows, use:
 
-<div align="left">
+```powershell
+.\gradlew.bat --no-configuration-cache :platform:client:fabric:build
+```
 
-- **Seamless multiplayer playback** — with several modes
-- **Powerful media player** — search, Picture-in-Picture & more
-- **Ad-free YouTube** — no ads with multiple audio languages
-- **Immersive audio** — 3D sound, volume up to 200% & more
-- **Customizable displays** — size, brightness & orientation
-- **Hardware-accelerated playback** — smooth and efficient video decoding
+The resulting JAR can be found in:
 
-</div>
+```text
+build/libs/
+```
 
-</td>
-<td valign="top" width="50%" align="center">
+## Project Status
 
-## Your server
+This is an experimental fork. The modified source code has successfully compiled, but extended-height runtime behaviour still requires further testing.
 
-<div align="left">
+## Credits
 
-- **Broad server support** — Paper, Folia, Fabric, NeoForge
-- **Fullscreen mode** — great for events and presentations
-- **Simple config** — precise control over displays and playback
-- **Permissions** — fine-grained control with LuckPerms support
-- **Ultra-low network impact** — minimal impact for your traffic
-- **Persistent displays** — settings survive server restarts and unloading
+This project is based on [DreamDisplays](https://github.com/arnodoelinger/dreamdisplays), originally developed by its respective contributors.
 
-</div>
+All original credits, licensing terms and attributions remain applicable. Please refer to the original project and the included licence.
 
-</td>
-</tr>
-</table>
+## Maintainer
 
-# Get started
-Now it's your turn! Build your first display, invite your friends, and make displays a part of your world.
+**kloudmaster9**
 
-- [Install Dream Displays](https://github.com/arnodoelinger/dreamdisplays/wiki/%C2%A71.-Installation)
-- [Create your first display](https://github.com/arnodoelinger/dreamdisplays/wiki/%C2%A72.-Using-displays)
-- [Browse the full wiki](https://github.com/arnodoelinger/dreamdisplays/wiki)
-
----
-
-<sub><img src="https://i.imgur.com/BDbw8NI.png" height="20" alt="Thanks to WHYSUMI for renders"></sub> ∙ Thanks to [@whysumi_official](https://t.me/whysumi_official) for renders.
+Modified for extended vertical coordinate support and Minecraft 26.3 compatibility.
